@@ -1,0 +1,60 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Compiled output
+bin/
+*.class
+
+# Legacy vendored libraries (dependencies come from Maven)
+lib/
+
+# Package files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Runtime / crawler output
+log.txt
+results.txt
+crawlerState.txt
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+out/
+
+# IDE - Eclipse (optional generated metadata)
+.metadata
+.recommenders/
+*.launch
+*.pydevproject
+.cproject
+.buildpath
+
+# IDE - VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# JVM crash logs
+hs_err_pid*
+replay_pid*
