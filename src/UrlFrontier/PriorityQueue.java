@@ -5,7 +5,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.PriorityBlockingQueue;
-import org.pmw.tinylog.Logger;
+import org.tinylog.Logger;
 import java.util.ArrayList;
 
 /**
@@ -62,6 +62,11 @@ public class PriorityQueue {
 			if(!webPagesFoundAtHost.contains(webpage)){
 				webpage.decreasePriority(); //for politeness
 				webPagesFoundAtHost.add(webpage);
+				queue.add(webpage);
+			}
+			else{
+				webpage.decreasePriority();
+				queue.add(webpage);
 			}
 		}			
 	}
@@ -114,10 +119,7 @@ public class PriorityQueue {
 	 * @return - true if the URL is already exists
 	 */
 	public boolean seenUrl(URL url){
-		if(seenHost(url)){
-			return hostToUrlsMap.get(url.getHost()).contains(url);
-		}
-		return false;
+		return getWebPage(url) != null;
 	}
 	/**
 	 * For a given url returns if the host of the url is already defined
@@ -148,7 +150,7 @@ public class PriorityQueue {
 	 */
 	private Webpage getWebPageFromList(List<Webpage> webPages,URL url){
 		for(Webpage page : webPages){
-			if(page.getURL() == url)
+			if(page.getURL().equals(url))
 				return page;
 		}
 		return null;

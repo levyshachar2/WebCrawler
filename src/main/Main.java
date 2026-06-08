@@ -2,9 +2,8 @@ package main;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import org.pmw.tinylog.Configurator;
-import org.pmw.tinylog.Logger;
-import org.pmw.tinylog.writers.FileWriter;
+import org.tinylog.Logger;
+import org.tinylog.configuration.Configuration;
 import com.google.gson.Gson;
 import com.google.gson.stream.JsonReader;
 import crawler.BreadhDepthSearchWebCrawler;
@@ -21,14 +20,18 @@ public class Main {
 	public static void main(String[] args) {
 		try{
 			ConfigurationFile configFile = ReadInitialParams(args);
-			//configure the logger
-			Configurator.defaultConfig()
-			.writer(new FileWriter(LOGFILENAME))
-			.level(configFile.getLogLevel())
-			.activate();
+			Configuration.set("writer", "file");
+			Configuration.set("writer.file", LOGFILENAME);
+			Configuration.set("writer.level", configFile.getLogLevel().name().toLowerCase());
 			Logger.info(configFile.toString());
 			StateHandler stateHandler = new StateHandler(configFile);
-			int numberOfThreads = Math.min(stateHandler.getUrlFrontier().size(), UPPERBOUNDNUMBEROFTHREADS);
+			int frontierSize = stateHandler.getUrlFrontier().size();
+			if (frontierSize == 0) {
+				Logger.error("No URLs to crawl - check seeds and state file");
+				stateHandler.flush();
+				return;
+			}
+			int numberOfThreads = Math.min(frontierSize, UPPERBOUNDNUMBEROFTHREADS);
 			ExecutorService executor = Executors.newFixedThreadPool(numberOfThreads);
 			for(int i=0; i< numberOfThreads ; i++){
 				Runnable worker =  new BreadhDepthSearchWebCrawler(configFile.getSearchQuery(),stateHandler);				 
@@ -38,13 +41,13 @@ public class Main {
 
 		}
 		catch(FileNotFoundException e){
-			System.out.println(System.out.printf("could not find file %s please check if file exists", args[0]));
+			System.err.printf("could not find file %s please check if file exists%n", args[0]);
 		}
 		catch(IllegalArgumentException e){
-			System.out.println(System.out.printf("%s", e.toString()));
+			System.err.println(e.getMessage());
 		}
 		catch(Exception e){
-			System.out.println(System.out.printf("unhandeled exception %s", e.toString()));
+			System.err.printf("unhandled exception %s%n", e.toString());
 		}
 
 
@@ -63,7 +66,7 @@ public class Main {
 			if (!pool.awaitTermination(stateHandler.getConfigFile().getDurationOfWebCrawler(), stateHandler.getConfigFile().getTimeUnit())) {  
 				pool.shutdownNow(); 
 
-				if (!pool.awaitTermination(610, TimeUnit.MINUTES))
+				if (!pool.awaitTermination(60, TimeUnit.SECONDS))
 					System.err.println("Pool did not terminate");
 			}
 		} catch (InterruptedException ie) {

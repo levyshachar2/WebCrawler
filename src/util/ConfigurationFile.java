@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
-import org.pmw.tinylog.Level;
+import org.tinylog.Level;
 
 /**
  * 
@@ -133,7 +133,10 @@ public class ConfigurationFile {
 	 * @return Level of log
 	 */
 	public Level getLogLevel() {
-		Level level = Level.WARNING;
+		Level level = Level.WARN;
+		if (logLevel == null) {
+			return level;
+		}
 		switch(logLevel.toUpperCase(Locale.US)){
 		case "INFO":
 			level = Level.INFO;
@@ -142,7 +145,7 @@ public class ConfigurationFile {
 			level = Level.DEBUG;
 			break;
 		case "WARN":
-			level = Level.WARNING;
+			level = Level.WARN;
 			break;
 		case "ERROR":
 			level = Level.ERROR;
@@ -166,7 +169,8 @@ public class ConfigurationFile {
 	public void setDurationOfWebCrawler(int durationOfWebCrawler) {
 		if(durationOfWebCrawler <= 0)
 			this.durationOfWebCrawler = DEFAULTDURATION;
-		this.durationOfWebCrawler = durationOfWebCrawler;
+		else
+			this.durationOfWebCrawler = durationOfWebCrawler;
 	}
 	/**
 	 * returns the time unit of the crawler - default is minutes
@@ -174,6 +178,9 @@ public class ConfigurationFile {
 	 */
 	public TimeUnit getTimeUnit() {
 		TimeUnit timeUnit = TimeUnit.MINUTES;
+		if (this.timeUnit == null) {
+			return timeUnit;
+		}
 		switch(this.timeUnit.toUpperCase(Locale.US)){
 		case "SECONDS":
 			timeUnit = TimeUnit.SECONDS;
