@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import org.pmw.tinylog.Logger;
+import org.tinylog.Logger;
 
 import httpParser.HttpParser;
 import util.StateHandler;
@@ -22,7 +22,7 @@ public class BreadhDepthSearchWebCrawler extends WebCrawler {
 		if(stateHandler.getUrlFrontier() == null)
 			throw new IllegalArgumentException("Url handler was null at constructor");
 		setUrlFrontier(stateHandler.getUrlFrontier());
-		this.setHttpParser(new HttpParser());
+		this.setHttpParser(stateHandler.getHttpParser());
 		this.setRegularExpression(Pattern.compile(searchQuery, Pattern.CASE_INSENSITIVE));
 		this.setStateHandler(stateHandler);
 

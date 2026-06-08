@@ -3,13 +3,15 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.lang.reflect.Type;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import org.pmw.tinylog.Logger;
+import org.tinylog.Logger;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
+import httpParser.HttpParser;
 import UrlFrontier.PriorityQueue;
 import UrlFrontier.UrlFrontier;
 
@@ -39,6 +41,10 @@ public class StateHandler {
 	 */
 	private Gson gson;
 	/**
+	 * Shared HTTP parser for all crawler threads
+	 */
+	private HttpParser httpParser;
+	/**
 	 * The priority queue type
 	 */
 	private static final Type PRIORITYQUEUETYPE = new TypeToken<PriorityQueue>() {
@@ -54,6 +60,7 @@ public class StateHandler {
 	 */
 	public StateHandler(ConfigurationFile configFile) throws FileNotFoundException, Exception{
 		gson =  new Gson();
+		httpParser = new HttpParser();
 		urlHostToResultSet = new ConcurrentHashMap<String, List<String>>();
 		this.configfile = configFile;
 		buildUrlFrontier(configFile.getStateFileNameFullPath());
@@ -74,6 +81,13 @@ public class StateHandler {
 		return this.configfile;
 	}
 	/**
+	 * Getter for the shared HTTP parser
+	 * @return HttpParser
+	 */
+	public HttpParser getHttpParser(){
+		return this.httpParser;
+	}
+	/**
 	 * The function save the state of the crawler to local disk
 	 */
 	public void flush(){
@@ -91,7 +105,7 @@ public class StateHandler {
 			preValues.addAll(values);
 		}
 		else{
-			urlHostToResultSet.putIfAbsent(key, values);
+			urlHostToResultSet.putIfAbsent(key, new ArrayList<String>(values));
 		}			
 	}
 	/**

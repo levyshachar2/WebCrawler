@@ -73,9 +73,15 @@ public class Webpage implements Comparable<Webpage> {
 		if (other == null) {
 			return false;
 		}
-		if(other instanceof Webpage)
-			return url.toString().toLowerCase() == ((Webpage)other).getURL().toString().toLowerCase();
+		if(other instanceof Webpage) {
+			return url.toString().equalsIgnoreCase(((Webpage)other).getURL().toString());
+		}
 		return false;
+	}
+
+	@Override
+	public int hashCode(){
+		return url.toString().toLowerCase().hashCode();
 	}
 
 	/**

@@ -18,6 +18,6 @@ public class RegulerExpressionTests {
 
 	    Pattern pattern = Pattern.compile(regExEmail, Pattern.CASE_INSENSITIVE);
 	    Matcher matcher = pattern.matcher(email);
-	    assertNotNull(matcher.matches());
+	    assertTrue(matcher.matches());
 	  }
 }

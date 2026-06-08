@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,7 +13,7 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
-import org.pmw.tinylog.Logger;
+import org.tinylog.Logger;
 
 /**
  * 
@@ -28,13 +28,13 @@ public class HttpParser {
 	/**
 	 * Hashmap of URL to documents - for better performance as network IO is expensive
 	 */
-	private HashMap<URL, Document> urlDocumentMap;
+	private ConcurrentHashMap<URL, Document> urlDocumentMap;
 
 	/**
 	 * Default constructor
 	 */
 	public HttpParser(){
-		urlDocumentMap = new HashMap<URL,Document>();
+		urlDocumentMap = new ConcurrentHashMap<URL,Document>();
 	}
 	/**
 	 * The function searches in a web page for a specific input
@@ -59,26 +59,27 @@ public class HttpParser {
 	 * @return - a Document representing the content of that url
 	 */
 	private Document getDocument(URL url){
-		Document doc = new Document("");
 		if(url == null || url.toString().isEmpty())
-			return doc;
+			return new Document("");
 
-		if(urlDocumentMap.containsKey(url))
-			//if already exists in hash - return - NOTE : doesn't support changing of web pages
-			doc = urlDocumentMap.get(url);
+		Document cached = urlDocumentMap.get(url);
+		if(cached != null)
+			return cached;
+
 		try {
 			Connection connection = Jsoup.connect(url.toString());
-			doc = connection.get();
+			Document doc = connection.get();
 			urlDocumentMap.putIfAbsent(url, doc);
+			return urlDocumentMap.get(url);
 
 		} catch (IOException e) {
 			Logger.error(String.format("could not get document from url %s , "
 					+ "Exception : %s",url.toString(),e.getMessage()));
 		}
 		catch(IllegalArgumentException e){
-			e.printStackTrace();
+			Logger.error(e.getMessage());
 		}
-		return doc;
+		return new Document("");
 
 	}
 	/**
